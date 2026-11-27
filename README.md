@@ -1,5 +1,10 @@
 # LoraRank
 
+LoRA writes a dataset into the weights. The examples sit on the left. They squeeze through a bottleneck the size of the rank, and land on the right as a low-rank update, W′ = W + BA. The grid is the matrix. The amber cells are that update.
+
+![A dataset written into a weight matrix](figures/matrix.gif)
+
+
 Predict the LoRA rank that fits a dataset, for Hugging Face causal LMs and Hugging Face datasets.
 
 This follows Engram's [Predicting LoRA size for any dataset](https://engram.com/blog/lora-size) (November 2026). A dataset is measured in bits under the base model. That size is read off the capacity curve of the Linear modules the adapter will train. The result is the rank to put in a PEFT config, with LoRA alpha fixed at 256, the value used in the post.
@@ -78,23 +83,7 @@ scale = fit_capacity_scale(
 
 Pass that value as `capacity_scale`. Stored bits are the drop in dataset bits from the base model to the trained adapter. `fit_training_curve` fits the post's log-logistic extrapolation, `bits_inf * T^c / (T^c + tau^c)`, when you have bits stored at several training steps and want the infinite-training capacity from a short run.
 
-## Charts
 
-The same quantities the post plots can be written to PNG. `capacity.png` is capacity against rank, with the low-rank line. `rank-vs-size.png` is the predicted rank against dataset size. `storage.png` is how much of a dataset each rank can hold before it plateaus at its theoretical capacity. `bits-per-parameter.png` is the drop from about 1.4 bits per parameter at low rank. `dataset-size.png` places the dataset among the 0.5, 1, 2, and 4 bits-per-token guides.
-
-```bash
-lorarank plot --matrix 512 1024 --bits 20000 --tokens 8000 --save figures
-```
-
-Repeat `--matrix OUT IN` for every adapted matrix. After a real measurement, `--plot` writes the same files:
-
-```bash
-lorarank predict --model Qwen/Qwen2.5-0.5B --dataset openai/gsm8k \
-  --dataset-config main --prompt-column question --response-column answer \
-  --targets v_proj --max-samples 256 --plot figures
-```
-
-`--measured-rank` draws the rank that actually fit the dataset, in orange, on top of the blue prediction. `plot_training` and `plot_conservation` take a training run's stored bits, and bits learned against bits forgotten.
 
 ## Column detection
 
