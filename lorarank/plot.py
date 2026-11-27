@@ -49,7 +49,7 @@ def plot_capacity(
             zorder=4,
             label="Dataset",
         )
-        _annotate(ax, estimate.rank, _kb(dataset_bits), f"rank {estimate.rank:.2f}\n{_kb_label(dataset_bits)}")
+        _annotate(ax, estimate.rank, _kb(dataset_bits), f"rank {estimate.rank:.2f}\n{_kb_label(dataset_bits)}", xytext=(14, 18))
     if measured:
         top = max(top, max(_kb(bits) for _rank, bits in measured))
     _scatter_measured(ax, measured, "stored")
@@ -84,7 +84,7 @@ def plot_rank_vs_size(
     if measured:
         xs = [_kb(bits) for bits, _rank in measured]
         ys = [rank for _bits, rank in measured]
-        ax.scatter(xs, ys, s=36, color=_MARK, zorder=4, label="Measured")
+        ax.scatter(xs, ys, s=42, marker="^", color=_MARK, zorder=4, label="Measured")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.legend(frameon=False, loc="upper left")
@@ -119,6 +119,15 @@ def plot_storage(
         cap = total_capacity_bits(shapes, rank, scale)
         stored = [min(size, cap) for size in grid]
         ax.plot([_kb(size) for size in grid], [_kb(bits) for bits in stored], color=color, linewidth=1.8, label=f"Rank {rank}")
+        ax.text(
+            _kb(upper) * 0.985,
+            _kb(cap),
+            str(rank),
+            color=color,
+            fontsize=8,
+            ha="right",
+            va="bottom",
+        )
     if dataset_bits is not None and dataset_bits > 0:
         ax.axvline(_kb(dataset_bits), color=_MARK, linewidth=1.0, linestyle="--", label="This dataset")
     ax.set_xlim(0, _kb(upper))
@@ -151,7 +160,7 @@ def plot_bits_per_parameter(
         ax.scatter([rank], [here], s=46, color=_MARK, zorder=4, label=f"Rank {rank:.2f}")
     _log_rank(ax, ranks)
     ax.set_ylim(0, max(limit, max(bpp)) * 1.18)
-    ax.legend(frameon=False, loc="upper right")
+    ax.legend(frameon=False, loc="lower left")
     return fig
 
 
@@ -173,14 +182,14 @@ def plot_dataset_size(points: Sequence[tuple[str, int, float]]):
     for rate in (0.5, 1.0, 2.0, 4.0):
         guide_y = [_kb(rate * count) for count in guide_x]
         ax.plot(guide_x, guide_y, color=_GUIDE, linewidth=1.0, linestyle="--")
-        label_at = int(len(guide_x) * 0.62)
+        label_at = int(len(guide_x) * 0.9)
         ax.text(
             guide_x[label_at],
             guide_y[label_at],
-            f" {rate:g} bits/token",
+            f"{rate:g} bits/token",
             color=_MUTED,
             fontsize=8,
-            ha="left",
+            ha="right",
             va="bottom",
         )
     ax.scatter(
@@ -195,9 +204,10 @@ def plot_dataset_size(points: Sequence[tuple[str, int, float]]):
             name,
             (count, _kb(bits)),
             textcoords="offset points",
-            xytext=(8, 6),
+            xytext=(0, 9),
             fontsize=8,
             color=_INK,
+            ha="center",
         )
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -410,12 +420,12 @@ def _axes(title: str, xlabel: str, ylabel: str):
     return fig, ax
 
 
-def _annotate(ax, x: float, y: float, text: str) -> None:
+def _annotate(ax, x: float, y: float, text: str, xytext: tuple[int, int] = (10, 12)) -> None:
     ax.annotate(
         text,
         (x, y),
         textcoords="offset points",
-        xytext=(10, 12),
+        xytext=xytext,
         fontsize=8,
         color=_INK,
         ha="left",
@@ -432,7 +442,7 @@ def _scatter_measured(ax, measured: Sequence[tuple[float, float]] | None, kind: 
     else:
         xs = [_kb(bits) for bits, _rank in measured]
         ys = [rank for _bits, rank in measured]
-    ax.scatter(xs, ys, s=36, color=_MARK, zorder=4, label="Measured")
+    ax.scatter(xs, ys, s=42, marker="^", color=_MARK, zorder=4, label="Measured")
 
 
 def _log_rank(ax, ranks: list[float]) -> None:
@@ -441,7 +451,7 @@ def _log_rank(ax, ranks: list[float]) -> None:
 
 
 def _blues(count: int) -> list[str]:
-    palette = ["#1a365d", "#2a4365", "#2b6cb0", "#3182ce", "#4299e1", "#63b3ed"]
+    palette = ["#1a365d", "#234e70", "#2b6cb0", "#2c7a7b", "#3d8bfd", "#805ad5"]
     if count <= len(palette):
         return palette[:count]
     return [palette[int(i * (len(palette) - 1) / (count - 1))] for i in range(count)]
