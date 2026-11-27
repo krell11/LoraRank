@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lorarank"
+version = "0.1.0"
+description = "Predict the LoRA rank that fits a Hugging Face dataset."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "transformers>=4.44",
+    "datasets>=2.20",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=8.0", "matplotlib>=3.7"]
+
+[project.scripts]
+lorarank = "lorarank.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lorarank*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
